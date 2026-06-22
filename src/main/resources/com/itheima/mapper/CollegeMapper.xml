@@ -1,0 +1,47 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mapper.CollegeMapper">
+
+    <!-- 查询全部学院（下拉选择） -->
+    <select id="findAll" resultType="com.itheima.pojo.College">
+        select id, name from college order by id asc
+    </select>
+
+    <!-- 条件分页查询学院列表 -->
+    <select id="pageList" resultType="com.itheima.pojo.College">
+        select * from college
+        <where>
+            <if test="name != null and name != ''">
+                name like concat('%',#{name},'%')
+            </if>
+        </where>
+        order by update_time desc
+    </select>
+
+    <!-- 根据ID查询学院 -->
+    <select id="getById" resultType="com.itheima.pojo.College">
+        select * from college where id = #{id}
+    </select>
+
+    <!-- 新增学院 -->
+    <insert id="insert">
+        insert into college(name, create_time, update_time)
+        values(#{name}, #{createTime}, #{updateTime})
+    </insert>
+
+    <!-- 修改学院 -->
+    <update id="update">
+        update college
+        set name = #{name},
+        update_time = #{updateTime}
+        where id = #{id}
+    </update>
+
+    <!-- 删除学院 -->
+    <delete id="deleteById">
+        delete from college where id = #{id}
+    </delete>
+
+</mapper>

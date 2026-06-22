@@ -1,0 +1,77 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mapper.StudentMapper">
+
+    <!-- 班级人数统计 -->
+    <select id="countStudentByClazz" resultType="com.itheima.pojo.ClazzCountOption">
+        select c.name name, count(s.id) value
+        from clazz c
+        left join student s on c.id = s.clazz_id
+        group by c.id, c.name
+    </select>
+
+    <!-- 新增单个学生 -->
+    <insert id="insert">
+        insert into student(name, no, gender, phone, id_card, is_college, address, degree, graduation_date, clazz_id, violation_count, violation_score, create_time, update_time)
+        values(#{name},#{no},#{gender},#{phone},#{idCard},#{isCollege},#{address},#{degree},#{graduationDate},#{clazzId},#{violationCount},#{violationScore},#{createTime},#{updateTime})
+    </insert>
+
+    <!-- 条件分页查询 -->
+    <select id="list" resultType="com.itheima.pojo.Student">
+        select s.*, c.name clazzName
+        from student s
+        left join clazz c on s.clazz_id = c.id
+        <where>
+            <if test="name != null and name != ''">
+                s.name like concat('%',#{name},'%')
+            </if>
+            <if test="degree != null">
+                s.degree = #{degree}
+            </if>
+            <if test="clazzId != null">
+                s.clazz_id = #{clazzId}
+            </if>
+        </where>
+        order by s.update_time desc
+    </select>
+
+    <!-- 批量新增学生 -->
+    <insert id="insertBatch">
+        insert into student(name, no, gender, phone, id_card, is_college, address, degree, graduation_date, clazz_id, violation_count, violation_score, create_time, update_time)
+        values
+        <foreach collection="studentList" item="item" separator=",">
+            (#{item.name},#{item.no},#{item.gender},#{item.phone},#{item.idCard},#{item.isCollege},#{item.address},#{item.degree},#{item.graduationDate},#{item.clazzId},#{item.violationCount},#{item.violationScore},#{item.createTime},#{item.updateTime})
+        </foreach>
+    </insert>
+
+    <!-- 查询全部学生下拉 -->
+    <select id="findAll" resultType="com.itheima.pojo.Student">
+        select id,name from student
+    </select>
+
+    <!-- 根据ID查询详情 -->
+    <select id="getById" resultType="com.itheima.pojo.Student">
+        select s.*, c.name clazzName
+        from student s left join clazz c on s.clazz_id = c.id
+        where s.id = #{id}
+    </select>
+
+    <!-- 修改学生 -->
+    <update id="update">
+        update student
+        set name=#{name},no=#{no},gender=#{gender},phone=#{phone},id_card=#{idCard},
+        is_college=#{isCollege},address=#{address},degree=#{degree},graduation_date=#{graduationDate},
+        clazz_id=#{clazzId},violation_count=#{violationCount},violation_score=#{violationScore},update_time=#{updateTime}
+        where id = #{id}
+    </update>
+
+    <!-- 批量删除 -->
+    <delete id="deleteByIds">
+        delete from student where id in
+        <foreach collection="ids" item="id" open="(" separator="," close=")">
+            #{id}
+        </foreach>
+    </delete>
+</mapper>

@@ -1,0 +1,32 @@
+<?xml version="1.0" encoding="UTF-8" ?>
+<!DOCTYPE mapper
+        PUBLIC "-//mybatis.org//DTD Mapper 3.0//EN"
+        "https://mybatis.org/dtd/mybatis-3-mapper.dtd">
+<mapper namespace="com.itheima.mapper.StudentExprMapper">
+
+    <!-- 根据学生id查询全部经历（一对多，编辑学生回显履历） -->
+    <select id="listByStudentId" resultType="com.itheima.pojo.StudentExpr">
+        select * from student_expr where student_id = #{studentId} order by start_date asc
+    </select>
+
+    <!-- 新增学生经历 -->
+    <insert id="insert">
+        insert into student_expr(student_id, start_date, end_date, school_name, duty, create_time, update_time)
+        values(#{studentId},#{startDate},#{endDate},#{schoolName},#{duty},#{createTime},#{updateTime})
+    </insert>
+
+    <!-- 批量新增（批量保存多条履历） -->
+    <insert id="batchInsert">
+        insert into student_expr(student_id, start_date, end_date, school_name, duty, create_time, update_time)
+        values
+        <foreach collection="exprList" item="item" separator=",">
+            (#{item.studentId},#{item.startDate},#{item.endDate},#{item.schoolName},#{item.duty},#{item.createTime},#{item.updateTime})
+        </foreach>
+    </insert>
+
+    <!-- 根据学生id删除所有履历（编辑前清空旧数据） -->
+    <delete id="deleteByStudentId">
+        delete from student_expr where student_id = #{studentId}
+    </delete>
+
+</mapper>
